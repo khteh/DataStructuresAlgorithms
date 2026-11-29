@@ -279,9 +279,18 @@ All the lengths add up to 6 × 6 = 36: every cell of the comparison table is on 
 1 2 3 4	5 6
 5 4 3 2 1
 
-With s1 (str1) of length m and s2 (str2) of length n, as in the code, the diagonal with shift d, comparing s1[i] with s2[i + d], has length:
+m: str1.size()
+n: str2.size()
 
+The diagonal with shift d, comparing s1[i] with s2[i + d], has length:
 min(m, n, m + d, n − d)
+
+The shifts run from d = −(m − 1) to n − 1, so there are n + m − 1 diagonals.
+Example: s1 = abcd (m = 4) and s2 = uvwxyz (n = 6):
+
+Shift d	−3	−2	−1	    0	    1	        2	        3	        4	            5
+Length	1	2	3	    4	    4	        4	        3	        2	            1
+Lined   up	d/u	cd/uv	bcd/uvw	abcd/uvwx	abcd/vwxy	abcd/wxyz	abc/xyz	ab/yz	a/z
 
 Each of the four limits is something that runs out first:
 
@@ -289,8 +298,6 @@ m: it can't pair up more characters than s1 has.
 n: nor more than s2 has.
 m + d: for a negative d, the first |d| characters of s1 have nothing to pair with.
 n − d: for a positive d, the first d characters of s2 have nothing to pair with.
-
-The shifts run from d = −(m − 1) to n − 1, so there are n + m − 1 diagonals.
 
 When the strings have different lengths, the longest diagonals have length min(m, n), the full shorter string.
 There are |m − n| + 1 of them, one for each place the shorter string fits inside the longer one.
