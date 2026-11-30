@@ -76,8 +76,16 @@ concept is_64_bits = is_num_bits<T, 64>;
  */
 template <typename Compare>
 inline constexpr bool NonStrictComparator = false;
+/*
+ * Including less_equal<> (T = void). void is the default template parameter, i.e., less_equal<> is less_equal<void>, the "transparent" comparator.
+ * less_equal<> doesn't convert anything. It only applies <= to the two types it's given, and it doesn't know any rule for this pair.
+ * void here doesn't mean "compares voids". It just selects a special version of the comparator. less<void>, written less<>, is a separate specialization of std::less whose call operator is itself a template,
+ * so it takes any two argument types and compares them as they are.
+ * Why it's called "transparent": the argument types pass through it unchanged. It doesn't impose a type of its own, it just applies < to whatever it's given.
+ * So comparing a string with a const char* or a string_view works, as long as < is defined for that pair.
+*/
 template <typename T>
-inline constexpr bool NonStrictComparator<less_equal<T>> = true; // Including less_equal<> (T = void)
+inline constexpr bool NonStrictComparator<less_equal<T>> = true;
 template <typename T>
 inline constexpr bool NonStrictComparator<greater_equal<T>> = true;
 template <>

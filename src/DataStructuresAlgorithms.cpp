@@ -4194,11 +4194,6 @@ void cpp20readonlyranges()
 	assert(distance(sequence.begin(), found.begin()) == 3);
 	assert(distance(sequence.begin(), found.end()) == 6);
 }
-ostream& operator<<(ostream& os, const Node<int>& n)
-{
-	os << n.Item();
-	return os;
-}
 /*
  * https://www.cppstories.com/2022/ranges-alg-part-two/
  */

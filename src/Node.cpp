@@ -2,13 +2,31 @@
 #include "Node.h"
 #include <iostream>
 #include <set>
+template <typename T>
+ostream& operator<<(ostream& os, Node<T> const& n)
+{
+	return os << n._item;
+}
 template class Node<char>;
+template ostream& operator<<(ostream&, Node<char> const&);
 template class Node<int>;
+template ostream& operator<<(ostream&, Node<int> const&);
 template class Node<long>;
+template ostream& operator<<(ostream&, Node<long> const&);
 template class Node<string>;
+template ostream& operator<<(ostream&, Node<string> const&);
 template class Node<size_t>;
+template ostream& operator<<(ostream&, Node<size_t> const&);
 template class Node<float>;
+template ostream& operator<<(ostream&, Node<float> const&);
 template class Node<double>;
+template ostream& operator<<(ostream&, Node<double> const&);
+#ifdef __SIZEOF_INT128__
+template class Node<int128_t>;
+template ostream& operator<<(ostream&, Node<int128_t> const&);
+template class Node<uint128_t>;
+template ostream& operator<<(ostream&, Node<uint128_t> const&);
+#endif
 template <typename T>
 Node<T>::Node()
 	: _item(T()), _left(nullptr), _right(nullptr), _next(nullptr), _previous({}), _parent({})
@@ -20,12 +38,12 @@ Node<T>::Node(T item)
 {
 }
 template <typename T>
-Node<T>::Node(const Node &node) // Shallow Copy !!! It will have runtime error with create/delete of objects
+Node<T>::Node(const Node& node) // Shallow Copy !!! It will have runtime error with create/delete of objects
 	: enable_shared_from_this<Node<T>>(), _item(node._item), _left(node._left), _right(node._right), _next(node._next), _previous(node._previous), _parent(node._parent)
 {
 }
 template <typename T>
-Node<T>::Node(Node &&node) noexcept // Move constructor
+Node<T>::Node(Node&& node) noexcept // Move constructor
 {
 	node.Swap(*this);
 }
@@ -46,7 +64,7 @@ Node<T>::~Node()
 	ClearLinks();
 }
 template <typename T>
-void Node<T>::Swap(Node<T> &other)
+void Node<T>::Swap(Node<T>& other)
 {
 	swap(_item, other._item);
 	swap(_parent, other._parent);
@@ -210,14 +228,14 @@ void Node<T>::SetItem(T item)
 	_item = move(item);
 }
 template <typename T>
-Node<T> &Node<T>::operator=(T item)
+Node<T>& Node<T>::operator=(T item)
 {
 	_item = move(item);
 	return *this;
 }
 #if 0
 template <typename T>
-Node<T> &Node<T>::operator=(const Node<T> &rhs) // Copy assignment operator
+Node<T>& Node<T>::operator=(const Node<T>& rhs) // Copy assignment operator
 {
 	_previous = rhs.Previous();
 	_item = rhs.Item();
@@ -227,7 +245,7 @@ Node<T> &Node<T>::operator=(const Node<T> &rhs) // Copy assignment operator
 	return *this;
 }
 template <typename T>
-Node<T> &Node<T>::operator=(Node<T> &&rhs) noexcept// Move assignment operator
+Node<T>& Node<T>::operator=(Node<T>&& rhs) noexcept// Move assignment operator
 {
 
 	// 1. Self-assignment check
@@ -245,18 +263,18 @@ This allows the caller to decide whether to construct the rhs parameter
 using its copy constructor or move constructor...
 */
 template <typename T>
-Node<T> &Node<T>::operator=(Node<T> rhs)
+Node<T>& Node<T>::operator=(Node<T> rhs)
 {
 	rhs.Swap(*this);
 	return *this;
 }
 template <typename T>
-bool Node<T>::operator==(const Node<T> &rhs) const // const member, const param. it works for const and non-const objects alike
+bool Node<T>::operator==(const Node<T>& rhs) const // const member, const param. it works for const and non-const objects alike
 {
 	return _item == rhs.Item();
 }
 template <typename T>
-compare_three_way_result_t<T> Node<T>::operator<=>(const Node<T> &rhs) const
+compare_three_way_result_t<T> Node<T>::operator<=>(const Node<T>& rhs) const
 {
 	return _item <=> rhs.Item();
 }
