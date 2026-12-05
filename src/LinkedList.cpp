@@ -96,7 +96,7 @@ template <typename T>
 void LinkedList<T>::Print(shared_ptr<Node<T>> node)
 {
 	for (shared_ptr<Node<T>> n = node ? node : _head; n; n = n->Next())
-		cout << n->Item() << " ";
+		cout << n << " ";
 	cout << endl;
 }
 template <typename T>

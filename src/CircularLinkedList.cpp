@@ -4,7 +4,7 @@ template class CircularLinkedList<int>;
 template class CircularLinkedList<long>;
 template class CircularLinkedList<string>;
 template <typename T>
-CircularLinkedList<T>::CircularLinkedList(vector<T> const &data)
+CircularLinkedList<T>::CircularLinkedList(vector<T> const& data)
 {
 	_head.reset();
 	_tail.reset();
@@ -26,11 +26,11 @@ CircularLinkedList<T>::CircularLinkedList(vector<T> const &data)
 		}
 }
 template <typename T>
-CircularLinkedList<T>::CircularLinkedList(CircularLinkedList &&other) noexcept : LinkedList<T>(move(other))
+CircularLinkedList<T>::CircularLinkedList(CircularLinkedList&& other) noexcept : LinkedList<T>(move(other))
 {
 }
 template <typename T>
-CircularLinkedList<T> &CircularLinkedList<T>::operator=(CircularLinkedList &&other) noexcept
+CircularLinkedList<T>& CircularLinkedList<T>::operator=(CircularLinkedList&& other) noexcept
 {
 	LinkedList<T>::operator=(move(other)); // Calls the virtual Reset(), i.e. CircularLinkedList::Reset(), to release the current ring
 	return *this;
@@ -58,7 +58,7 @@ void CircularLinkedList<T>::Print(shared_ptr<Node<T>> node)
 	set<shared_ptr<Node<T>>> visited;
 	for (shared_ptr<Node<T>> n = node ? node : _head; n && !visited.count(n); n = n->Next())
 	{
-		cout << n->Item() << " ";
+		cout << n << " ";
 		visited.insert(n);
 	}
 	cout << endl;
@@ -79,7 +79,7 @@ void CircularLinkedList<T>::Reset()
 	_tail.reset();
 }
 template <typename T>
-shared_ptr<Node<T>> CircularLinkedList<T>::Find(Node<T> &n)
+shared_ptr<Node<T>> CircularLinkedList<T>::Find(Node<T>& n)
 {
 	set<shared_ptr<Node<T>>> visited;
 	shared_ptr<Node<T>> node = nullptr;
@@ -112,7 +112,7 @@ shared_ptr<Node<T>> CircularLinkedList<T>::Find(Node<T> &n)
  * (2) p1 and p2 meet at k node before the loop start
  */
 template <typename T>
-T CircularLinkedList<T>::LoopStart(shared_ptr<Node<T>> &n)
+T CircularLinkedList<T>::LoopStart(shared_ptr<Node<T>>& n)
 {
 	if (n)
 	{
