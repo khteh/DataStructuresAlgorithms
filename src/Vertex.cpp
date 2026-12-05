@@ -1,19 +1,32 @@
 #include "pch.h"
 #include "Vertex.h"
 template class Vertex<int, int>;
+template ostream& operator<<(ostream&, Vertex<int, int> const&);
 template class Vertex<long, long>;
+template ostream& operator<<(ostream&, Vertex<long, long> const&);
 template class Vertex<size_t, long>;
+template ostream& operator<<(ostream&, Vertex<size_t, long> const&);
 template class Vertex<uint32_t, uint32_t>;
+template ostream& operator<<(ostream&, Vertex<uint32_t, uint32_t> const&);
 template class Vertex<uint64_t, uint64_t>;
+template ostream& operator<<(ostream&, Vertex<uint64_t, uint64_t> const&);
 template class Vertex<uint32_t, int32_t>;
+template ostream& operator<<(ostream&, Vertex<uint32_t, int32_t> const&);
 template class Vertex<uint32_t, long>;
+template ostream& operator<<(ostream&, Vertex<uint32_t, long> const&);
 #ifdef __SIZEOF_INT128__
 template class Vertex<uint128_t, uint128_t>;
+template ostream& operator<<(ostream&, Vertex<uint128_t, uint128_t> const&);
 template class Vertex<uint128_t, int128_t>;
-template class Vertex<size_t, uint128_t>;
+template ostream& operator<<(ostream&, Vertex<uint128_t, int128_t> const&);
 template class Vertex<size_t, int128_t>;
+template ostream& operator<<(ostream&, Vertex<size_t, int128_t> const&);
+template class Vertex<size_t, uint128_t>;
+template ostream& operator<<(ostream&, Vertex<size_t, uint128_t> const&);
 template class Vertex<uint32_t, uint128_t>;
+template ostream& operator<<(ostream&, Vertex<uint32_t, uint128_t> const&);
 template class Vertex<uint32_t, int128_t>;
+template ostream& operator<<(ostream&, Vertex<uint32_t, int128_t> const&);
 #endif
 #ifdef _MSC_VER
 // The following are duplicates of int64_t on GNUC / GNUG

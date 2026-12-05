@@ -3392,7 +3392,7 @@ size_t PostmanProblemWithoutLoop(size_t n, set<size_t> const& cities, vector<vec
 		ranges::copy(cities, ostream_iterator<size_t>(cout, " "));
 		cout << endl;
 		for (size_t i = 1; i <= n; i++)
-			graph.Print((long)i);
+			cout << *graph.GetVertex((long)i);
 		cout << "Graph cost: " << graph.TotalCost() << ", diameter: " << graph.Diameter() << endl;
 	}
 	set<size_t> all_cities;
@@ -3412,7 +3412,7 @@ size_t PostmanProblemWithoutLoop(size_t n, set<size_t> const& cities, vector<vec
 		ranges::copy(removed, ostream_iterator<size_t>(cout, " "));
 		cout << "] from the tree...trimmed cost: " << trimmedCost << endl;
 		for (size_t i = 1; i <= n; i++)
-			graph.Print((long)i);
+			cout << *graph.GetVertex((long)i);
 		cout << "Graph cost: " << graph.TotalCost() << ", diameter: " << graph.Diameter() << endl;
 	}
 	return graph.TotalCost() - graph.Diameter();

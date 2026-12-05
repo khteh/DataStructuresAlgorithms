@@ -1,28 +1,37 @@
 #include "pch.h"
 #include "Graph.h"
 template class Graph<int, int>;
+template ostream& operator<<(ostream&, Graph<int, int> const&);
 template class FurthestNode<int, int>;
 template class Graph<uint32_t, uint32_t>;
+template ostream& operator<<(ostream&, Graph<uint32_t, uint32_t> const&);
 template class Graph<uint32_t, int64_t>;
+template ostream& operator<<(ostream&, Graph<uint32_t, int64_t> const&);
 template class FurthestNode<uint32_t, uint32_t>;
 template class Graph<long, long>;
+template ostream& operator<<(ostream&, Graph<long, long> const&);
 template class FurthestNode<long, long>;
 template class Graph<uint64_t, long>;
+template ostream& operator<<(ostream&, Graph<uint64_t, long> const&);
 template class FurthestNode<uint32_t, long>;
 template class Graph<uint64_t, uint64_t>;
+template ostream& operator<<(ostream&, Graph<uint64_t, uint64_t> const&);
 template class FurthestNode<uint64_t, uint64_t>;
 #ifdef __SIZEOF_INT128__
 template class Graph<uint32_t, int128_t>;
+template ostream& operator<<(ostream&, Graph<uint32_t, int128_t> const&);
 template class Graph<uint128_t, uint128_t>;
+template ostream& operator<<(ostream&, Graph<uint128_t, uint128_t> const&);
 template class FurthestNode<uint128_t, uint128_t>;
 #endif
 #ifdef _MSC_VER
 // The following are duplicates of int64_t on GNUC / GNUG
 template class Graph<size_t, size_t>;
+template ostream& operator<<(ostream&, Graph<size_t, size_t> const&);
 template class Graph<size_t, long>;
+template ostream& operator<<(ostream&, Graph<size_t, long> const&);
 template class FurthestNode<size_t, size_t>;
 #endif
-
 template <typename TTag, typename TItem>
 FurthestNode<TTag, TItem>::FurthestNode() : distance(0), vertex(nullptr) {}
 template <typename TTag, typename TItem>
@@ -152,40 +161,27 @@ bool Graph<TTag, TItem>::Remove(TTag tag)
 	return true;
 }
 template <typename TTag, typename TItem>
-void Graph<TTag, TItem>::Print(TTag tag)
+ostream& operator<<(ostream& os, Graph<TTag, TItem> const& g)
 {
-	if (HasVertex(tag))
-		Print(GetVertex(tag));
-}
-template <typename TTag, typename TItem>
-void Graph<TTag, TItem>::Print() const
-{
-	if (!_vertices.empty())
-		Print(_vertices.begin()->second);
-}
-
-template <typename TTag, typename TItem>
-void Graph<TTag, TItem>::Print(shared_ptr<Vertex<TTag, TItem>> vertex) const
-{
-	ostringstream oss;
-	string uni = "-->";
-	string multi = "<-->";
-	if (!vertex)
-		throw invalid_argument("Invalid vertex to start printing from!");
-	vector<shared_ptr<Vertex<TTag, TItem>>> neighbours = vertex->GetNeighbours();
-	oss << vertex->GetTag() << "(" << vertex->GetItem() << ") ";
-	cout << oss.str();
-	if (neighbours.empty())
-		cout << endl;
-	shared_ptr<Vertex<TTag, TItem>> previous = vertex;
-	bool space = false;
-	for (typename vector<shared_ptr<Vertex<TTag, TItem>>>::const_iterator it = neighbours.begin(); it != neighbours.end(); it++, space = true)
-		if (space)
-			cout << setw(oss.str().size()) << " " << ((*it)->HasNeighbour(previous->GetTag()) ? multi : uni) << " " << (*it)->GetTag() << "(" << (*it)->GetItem() << ") "
-			<< " [" << previous->GetCost(*it) << "] " << endl;
-		else
-			cout << ((*it)->HasNeighbour(previous->GetTag()) ? multi : uni) << " " << (*it)->GetTag() << "(" << (*it)->GetItem() << ") "
-			<< " [" << previous->GetCost(*it) << "] " << endl;
+	if (!g._vertices.empty() && g._vertices.begin()->second) {
+		ostringstream oss;
+		string uni = "-->";
+		string multi = "<-->";
+		shared_ptr<Vertex<TTag, TItem>> vertex = g._vertices.begin()->second;
+		vector<shared_ptr<Vertex<TTag, TItem>>> neighbours = vertex->GetNeighbours();
+		oss << vertex;
+		os << oss.str();
+		if (neighbours.empty())
+			os << endl;
+		shared_ptr<Vertex<TTag, TItem>> previous = vertex;
+		bool space = false;
+		for (typename vector<shared_ptr<Vertex<TTag, TItem>>>::const_iterator it = neighbours.begin(); it != neighbours.end(); it++, space = true)
+			if (space)
+				os << setw(oss.str().size()) << " " << ((*it)->HasNeighbour(previous->GetTag()) ? multi : uni) << " " << *it << " [" << previous->GetCost(*it) << "] " << endl;
+			else
+				os << ((*it)->HasNeighbour(previous->GetTag()) ? multi : uni) << " " << *it << " [" << previous->GetCost(*it) << "] " << endl;
+	}
+	return os;
 }
 /* https://www.hackerrank.com/challenges/primsmstsub/problem
    https://en.wikipedia.org/wiki/Prim%27s_algorithm
