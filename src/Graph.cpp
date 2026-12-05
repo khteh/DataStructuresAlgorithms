@@ -160,26 +160,29 @@ bool Graph<TTag, TItem>::Remove(TTag tag)
 			it->second->RemoveNeighbour(vertex);
 	return true;
 }
+/*
+ * Every vertex, one block each, in tag order: the vertex, then one line per neighbour with its cost.
+ * "<-->" means the neighbour links back, "-->" that the edge only goes one way.
+ */
 template <typename TTag, typename TItem>
 ostream& operator<<(ostream& os, Graph<TTag, TItem> const& g)
 {
-	if (!g._vertices.empty() && g._vertices.begin()->second) {
+	string const uni = "-->", multi = "<-->";
+	for (auto const& [tag, vertex] : g._vertices) {
+		if (!vertex)
+			continue;
 		ostringstream oss;
-		string uni = "-->";
-		string multi = "<-->";
-		shared_ptr<Vertex<TTag, TItem>> vertex = g._vertices.begin()->second;
-		vector<shared_ptr<Vertex<TTag, TItem>>> neighbours = vertex->GetNeighbours();
-		oss << vertex;
+		oss << *vertex; // The vertex, not the shared_ptr: streaming a shared_ptr prints its address
 		os << oss.str();
+		vector<shared_ptr<Vertex<TTag, TItem>>> neighbours = vertex->GetNeighbours();
 		if (neighbours.empty())
 			os << endl;
-		shared_ptr<Vertex<TTag, TItem>> previous = vertex;
 		bool space = false;
-		for (typename vector<shared_ptr<Vertex<TTag, TItem>>>::const_iterator it = neighbours.begin(); it != neighbours.end(); it++, space = true)
+		for (typename vector<shared_ptr<Vertex<TTag, TItem>>>::const_iterator it = neighbours.begin(); it != neighbours.end(); it++, space = true) {
 			if (space)
-				os << setw(oss.str().size()) << " " << ((*it)->HasNeighbour(previous->GetTag()) ? multi : uni) << " " << *it << " [" << previous->GetCost(*it) << "] " << endl;
-			else
-				os << ((*it)->HasNeighbour(previous->GetTag()) ? multi : uni) << " " << *it << " [" << previous->GetCost(*it) << "] " << endl;
+				os << setw(oss.str().size()) << " "; // Line up under the first neighbour
+			os << ((*it)->HasNeighbour(vertex->GetTag()) ? multi : uni) << " " << **it << " [" << vertex->GetCost(*it) << "] " << endl;
+		}
 	}
 	return os;
 }

@@ -60,7 +60,8 @@ TEST(GraphTests, BreadthFirstSearchTest)
   2(2)      3(3)
 	   4(4,5)		<- Node(4) is connected to both Node(2) and Node(3)
 	*/
-	cout << graph << *v1 << *v2 << *v3 << *v4;
+	cout << graph << endl;
+	cout << *v1 << " " << *v2 << " " << *v3 << " " << *v4 << endl;
 	map<size_t, vector<shared_ptr<Vertex<size_t, size_t>>>> vertices; // Get BFS vertices
 	graph.GetBFSNodes(vertices, v1);
 	ASSERT_FALSE(vertices.empty());
