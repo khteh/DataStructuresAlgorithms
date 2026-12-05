@@ -26,19 +26,19 @@ INSTANTIATE_TEST_SUITE_P(
 	BigNumberStringTests,
 	BigNumberStringTestFixture,
 	::testing::Values(
-		make_tuple("0", "0", BigNumber{0}),
-		make_tuple("0", "0000", BigNumber{0}),
-		make_tuple("123", "000123", BigNumber{123}),
-		make_tuple("999999999", "999999999", BigNumber{999999999}),							// Largest single limb
-		make_tuple("1000000000", "1000000000", BigNumber{0, 1}),								// 10^9: second limb
-		make_tuple("1000000005", "1000000005", BigNumber{5, 1}),								// Middle limb printed as 000000005
-		make_tuple("123456789012345678901", "123456789012345678901", BigNumber{345678901, 456789012, 123}),
-		make_tuple("18446744073709551615", "18446744073709551615", BigNumber{709551615, 446744073, 18}))); // UINT64_MAX
+		make_tuple("0", "0", BigNumber{ 0 }),
+		make_tuple("0", "0000", BigNumber{ 0 }),
+		make_tuple("123", "000123", BigNumber{ 123 }),
+		make_tuple("999999999", "999999999", BigNumber{ 999999999 }),							// Largest single limb
+		make_tuple("1000000000", "1000000000", BigNumber{ 0, 1 }),								// 10^9: second limb
+		make_tuple("1000000005", "1000000005", BigNumber{ 5, 1 }),								// Middle limb printed as 000000005
+		make_tuple("123456789012345678901", "123456789012345678901", BigNumber{ 345678901, 456789012, 123 }),
+		make_tuple("18446744073709551615", "18446744073709551615", BigNumber{ 709551615, 446744073, 18 }))); // UINT64_MAX
 TEST(BigNumberTests, BigFromNumberTest)
 {
-	ASSERT_EQ(BigNumber{0}, BigFromNumber(0));
-	ASSERT_EQ(BigNumber{999999999}, BigFromNumber(999999999));
-	ASSERT_EQ((BigNumber{0, 1}), BigFromNumber(1000000000));
+	ASSERT_EQ(BigNumber{ 0 }, BigFromNumber(0));
+	ASSERT_EQ(BigNumber{ 999999999 }, BigFromNumber(999999999));
+	ASSERT_EQ((BigNumber{ 0, 1 }), BigFromNumber(1000000000));
 	ASSERT_EQ("18446744073709551615", BigToString(BigFromNumber(numeric_limits<uint64_t>::max())));
 }
 // Invalid input: std::invalid_argument
@@ -46,21 +46,21 @@ TEST(BigNumberTests, BigNumberValidationTest)
 {
 	for (string_view invalid : {"", "-1", "+1", " 1", "1 ", "12a3", "1.5"})
 		ASSERT_THROW(BigFromString(invalid), invalid_argument) << "\"" << invalid << "\"";
-	BigNumber one{1};
-	for (BigNumber const &invalid : {BigNumber{}, BigNumber{1000000000}, BigNumber{5, 0}, BigNumber{0, 0}})
+	BigNumber one{ 1 };
+	for (BigNumber const& invalid : { BigNumber{}, BigNumber{ 1000000000 }, BigNumber{ 5, 0 }, BigNumber{ 0, 0 } })
 	{
 		ASSERT_THROW(BigValidate(invalid), invalid_argument);
 		ASSERT_THROW(BigToString(invalid), invalid_argument);
 		ASSERT_THROW(BigAdd(invalid, one), invalid_argument);
-		ASSERT_THROW(BigSubtract(invalid, BigNumber{0}), invalid_argument);
+		ASSERT_THROW(BigSubtract(invalid, BigNumber{ 0 }), invalid_argument);
 		ASSERT_THROW(BigSubtract(one, invalid), invalid_argument);
 		ASSERT_THROW(BigMultiply(one, invalid), invalid_argument);
 		ASSERT_THROW(BigDivide(invalid, one), invalid_argument);
 		ASSERT_THROW(BigDivide(one, invalid), invalid_argument);
 		ASSERT_THROW(BigCompare(invalid, one), invalid_argument);
 	}
-	ASSERT_NO_THROW(BigValidate(BigNumber{0}));
-	ASSERT_NO_THROW(BigValidate((BigNumber{0, 0, 7})));
+	ASSERT_NO_THROW(BigValidate(BigNumber{ 0 }));
+	ASSERT_NO_THROW(BigValidate((BigNumber{ 0, 0, 7 })));
 }
 TEST(BigNumberTests, BigCompareTest)
 {
@@ -183,8 +183,8 @@ INSTANTIATE_TEST_SUITE_P(
 		make_tuple("499999998999999999", "500000001000000001", "499999999000000000000000000000000000", "1000000000000000001")));
 TEST(BigNumberTests, BigDivideByZeroTest)
 {
-	ASSERT_THROW(BigDivide(BigFromString("123"), BigNumber{0}), domain_error);
-	ASSERT_THROW(BigDivide(BigNumber{0}, BigNumber{0}), domain_error);
+	ASSERT_THROW(BigDivide(BigFromString("123"), BigNumber{ 0 }), domain_error);
+	ASSERT_THROW(BigDivide(BigNumber{ 0 }, BigNumber{ 0 }), domain_error);
 }
 // Large numbers, with results known in closed form. k = 9999 and 10000: the number of digits is
 // not a multiple of 9, and is a multiple of 9 + 1, so the top limb is partly and fully used.
@@ -196,15 +196,15 @@ TEST(BigNumberTests, BigNumberLargeTest)
 		BigNumber power = BigFromString("1" + string(k, '0'));		 // 10^k
 		BigNumber square = BigMultiply(nines, nines);				 // (10^k - 1)^2 = 10^2k - 2 x 10^k + 1
 		ASSERT_EQ(string(k - 1, '9') + "8" + string(k - 1, '0') + "1", BigToString(square)) << k;
-		ASSERT_EQ(power, BigAdd(nines, BigNumber{1})) << k;		 // Carry through every limb
-		ASSERT_EQ(nines, BigSubtract(power, BigNumber{1})) << k;	 // Borrow through every limb
-		BigNumber dividend = BigSubtract(BigMultiply(power, power), BigNumber{1}); // 10^2k - 1 = (10^k - 1)(10^k + 1)
+		ASSERT_EQ(power, BigAdd(nines, BigNumber{ 1 })) << k;		 // Carry through every limb
+		ASSERT_EQ(nines, BigSubtract(power, BigNumber{ 1 })) << k;	 // Borrow through every limb
+		BigNumber dividend = BigSubtract(BigMultiply(power, power), BigNumber{ 1 }); // 10^2k - 1 = (10^k - 1)(10^k + 1)
 		auto [quotient, remainder] = BigDivide(dividend, nines);
-		ASSERT_EQ(BigAdd(power, BigNumber{1}), quotient) << k;
-		ASSERT_EQ(BigNumber{0}, remainder) << k;
-		tie(quotient, remainder) = BigDivide(square, BigAdd(power, BigNumber{1})); // (10^k - 1)^2 = (10^k + 1)(10^k - 3) + 4
-		ASSERT_EQ(BigSubtract(power, BigNumber{3}), quotient) << k;
-		ASSERT_EQ(BigNumber{4}, remainder) << k;
+		ASSERT_EQ(BigAdd(power, BigNumber{ 1 }), quotient) << k;
+		ASSERT_EQ(BigNumber{ 0 }, remainder) << k;
+		tie(quotient, remainder) = BigDivide(square, BigAdd(power, BigNumber{ 1 })); // (10^k - 1)^2 = (10^k + 1)(10^k - 3) + 4
+		ASSERT_EQ(BigSubtract(power, BigNumber{ 3 }), quotient) << k;
+		ASSERT_EQ(BigNumber{ 4 }, remainder) << k;
 	}
 }
 // Random numbers: the product must match StringArithmetic, an independent implementation,
@@ -212,17 +212,17 @@ TEST(BigNumberTests, BigNumberLargeTest)
 // dividend = quotient x divisor + remainder, with remainder < divisor.
 TEST(BigNumberTests, BigNumberRandomTest)
 {
-	mt19937_64 generator(12345); // Fixed seed: reproducible failures
+	pcg64 generator(12345); // Fixed seed: reproducible failures
 	uniform_int_distribution<size_t> length(1, 120);
 	uniform_int_distribution<int> digit(0, 9), nines(0, 3);
 	auto randomNumber = [&]
-	{
-		string number(length(generator), '0');
-		bool manyNines = !nines(generator); // Strings of 9s exercise carries and quotient corrections
-		for (char &c : number)
-			c = static_cast<char>('0' + (manyNines && digit(generator) < 7 ? 9 : digit(generator)));
-		return number;
-	};
+		{
+			string number(length(generator), '0');
+			bool manyNines = !nines(generator); // Strings of 9s exercise carries and quotient corrections
+			for (char& c : number)
+				c = static_cast<char>('0' + (manyNines && digit(generator) < 7 ? 9 : digit(generator)));
+			return number;
+		};
 	StringArithmetic stringArithmetic;
 	for (size_t i = 0; i < 2000; i++)
 	{
@@ -234,7 +234,7 @@ TEST(BigNumberTests, BigNumberRandomTest)
 		{
 			ASSERT_EQ(A, BigAdd(BigSubtract(A, B), B)) << a << " - " << b << " + " << b;
 		}
-		if (B == BigNumber{0})
+		if (B == BigNumber{ 0 })
 			continue;
 		auto [quotient, remainder] = BigDivide(A, B);
 		ASSERT_EQ(A, BigAdd(BigMultiply(quotient, B), remainder)) << a << " / " << b;

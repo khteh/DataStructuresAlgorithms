@@ -4,7 +4,7 @@ template <typename T>
 class Int128InsertionTestFixtureBase
 {
 public:
-    void SetUp(string const &expected, T value, ios_base::fmtflags flags, streamsize width, char fill)
+    void SetUp(string const& expected, T value, ios_base::fmtflags flags, streamsize width, char fill)
     {
         _expected = expected;
         _value = value;
@@ -127,19 +127,19 @@ TEST(Int128InsertionTests, Int128ChainedInsertionTest)
 // For values that fit in 64 bits, the output must match long long / unsigned long long for every combination of flags
 TEST(Int128InsertionTests, Int128MatchesStandardFormattingTest)
 {
-    mt19937_64 generator(12345); // Fixed seed: reproducible failures
-    vector<long long> values{0, 1, -1, 42, -42, numeric_limits<long long>::max(), numeric_limits<long long>::min()};
+    pcg64 generator(12345); // Fixed seed: reproducible failures
+    vector<long long> values{ 0, 1, -1, 42, -42, numeric_limits<long long>::max(), numeric_limits<long long>::min() };
     for (size_t i = 0; i < 50; i++)
         values.push_back((long long)(generator() >> (generator() % 64)) * (generator() % 2 ? 1 : -1)); // Mix of lengths and signs
     auto format = [](auto value, ios_base::fmtflags flags, streamsize width)
-    {
-        ostringstream oss;
-        oss.flags(flags);
-        oss.width(width);
-        oss.fill('*');
-        oss << value << '|';
-        return oss.str();
-    };
+        {
+            ostringstream oss;
+            oss.flags(flags);
+            oss.width(width);
+            oss.fill('*');
+            oss << value << '|';
+            return oss.str();
+        };
     for (ios_base::fmtflags base : {ios_base::dec, ios_base::hex, ios_base::oct, ios_base::fmtflags(0)})
         for (ios_base::fmtflags adjust : {ios_base::fmtflags(0), ios_base::left, ios_base::right, ios_base::internal})
             for (ios_base::fmtflags extra : {ios_base::fmtflags(0), ios_base::showbase, ios_base::showpos, ios_base::uppercase, ios_base::showbase | ios_base::showpos | ios_base::uppercase})
@@ -180,7 +180,7 @@ template <typename T>
 class Int128ExtractionTestFixtureBase
 {
 public:
-    void SetUp(string const &input, ios_base::fmtflags base, T expected, bool fail, bool eof)
+    void SetUp(string const& input, ios_base::fmtflags base, T expected, bool fail, bool eof)
     {
         _input = input;
         _base = base;
@@ -317,9 +317,9 @@ TEST(Int128ExtractionTests, Int128ChainedExtractionTest)
 // Values written with operator<< read back to the same value, in every base
 TEST(Int128ExtractionTests, Int128RoundTripTest)
 {
-    mt19937_64 generator(12345); // Fixed seed: reproducible failures
-    vector<uint128_t> unsignedValues{0, 1, numeric_limits<uint128_t>::max(), (uint128_t)numeric_limits<uint64_t>::max() + 1};
-    vector<int128_t> signedValues{0, -1, numeric_limits<int128_t>::max(), numeric_limits<int128_t>::min()};
+    pcg64 generator(12345); // Fixed seed: reproducible failures
+    vector<uint128_t> unsignedValues{ 0, 1, numeric_limits<uint128_t>::max(), (uint128_t)numeric_limits<uint64_t>::max() + 1 };
+    vector<int128_t> signedValues{ 0, -1, numeric_limits<int128_t>::max(), numeric_limits<int128_t>::min() };
     for (size_t i = 0; i < 1000; i++)
     {
         uint128_t value = ((uint128_t)generator() << 64) | generator();

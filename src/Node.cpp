@@ -2,11 +2,6 @@
 #include "Node.h"
 #include <iostream>
 #include <set>
-template <typename T>
-ostream& operator<<(ostream& os, Node<T> const& n)
-{
-	return os << n._item;
-}
 template class Node<char>;
 template ostream& operator<<(ostream&, Node<char> const&);
 template class Node<int>;
@@ -27,6 +22,11 @@ template ostream& operator<<(ostream&, Node<int128_t> const&);
 template class Node<uint128_t>;
 template ostream& operator<<(ostream&, Node<uint128_t> const&);
 #endif
+template <typename T>
+ostream& operator<<(ostream& os, Node<T> const& n)
+{
+	return os << n._item;
+}
 template <typename T>
 Node<T>::Node()
 	: _item(T()), _left(nullptr), _right(nullptr), _next(nullptr), _previous({}), _parent({})

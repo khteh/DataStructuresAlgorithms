@@ -1147,7 +1147,6 @@ void shuffleCards(vector<long>& cards)
 {
 	uint64_t mask = 0; // bitmask of 52 cards.
 	int index;
-	random_device device;
 	// Seed with a real random value, if available
 	pcg_extras::seed_seq_from<random_device> seed_source;
 	// Make a random number engine
