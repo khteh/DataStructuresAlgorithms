@@ -20,6 +20,11 @@ template class Vertex<uint32_t, int128_t>;
 template class Vertex<size_t, size_t>;
 #endif
 template <typename TTag, typename TItem>
+ostream& operator<<(ostream& os, Vertex<TTag, TItem> const& v)
+{
+	return os << "(" << v._tag << ", " << v._item << ")";
+}
+template <typename TTag, typename TItem>
 Vertex<TTag, TItem>::Vertex()
 	: _tag(TTag()), _item(TItem()), _sum(TItem()), _cost(numeric_limits<long>::max())
 {
