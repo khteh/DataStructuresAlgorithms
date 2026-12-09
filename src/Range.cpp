@@ -1339,19 +1339,16 @@ size_t Range::LiveMedianCalculation(size_t d, vector<size_t> const& data)
  * They contain same integers.
  * Number of times each integers occur in the quadruple is same.
  * For example [1,1,2,3] and [1,2,1,3] should be considered as same.
- *
 */
 uint64_t Range::BeautifulQuadruples(size_t a, size_t b, size_t c, size_t d)
 {
-	/*
-		if a^b^c^d = 0 then a^b = c^d, therefore sort values to avoid duplications
-	*/
 	vector<size_t> abcd{ a, b, c, d };
-	ranges::sort(abcd);
-	vector<uint64_t> leftPairs(abcd[1] + 1, 0); // Left pairs ending with X. pair# (w,x) 1 <= w <= A, 1 <= x <= B, w <= x. Rows B + 1 to C only repeat row B, because no pair has X above B.
-	vector<vector<uint64_t>> leftPairXORCount(abcd[1] + 1, vector<uint64_t>(bit_ceil(abcd[1] + 1) - 1 /* all ones up to D's highest bit */, 0)); // Left pair XOR values ending with X. pair# {w,x} 1 <= w <= A, 1 <= x <= B, w <= x, cntB[x][1] = w ^ x. Two numbers below 2ᵏ can't XOR to 2ᵏ or more.
+	ranges::sort(abcd); // Sorting the bounds is so that each multiset is counted once.
+	vector<uint64_t> leftPairs(abcd[1] + 1, 0); // Left pairs ending with X. pair# (w,x) 1 <= w <= A, 1 <= x <= B, w <= x. No pair has X above B. the last loop reads row B in their place.
+	// bit_ceil(B + 1) − 1 is the largest XOR value up to B.
+	vector<vector<uint64_t>> leftPairXORCount(abcd[1] + 1, vector<uint64_t>(bit_ceil(abcd[1] + 1), 0)); // Left pair XOR values ending with X. pair# {w,x} 1 <= w <= A, 1 <= x <= B, w <= x, leftPairXORCount[x][1] = w ^ x. Two numbers below 2ᵏ can't XOR to 2ᵏ or more.
 	for (size_t w = 1; w <= abcd[0]; w++)
-		for (size_t x = w; x <= abcd[1]; x++) // Starting x at w rather than 1 skips pairs like (2, 1). As a multiset, that's the same as (1, 2), which is already counted at step 2.
+		for (size_t x = w; x <= abcd[1]; x++) // Starting x at w rather than 1 skips pairs like (2, 1). As a multiset, that's the same as (1, 2), which is already counted.
 		{
 			leftPairs[x]++; // left pair count ending with x >= w
 			leftPairXORCount[x][w ^ x]++; // left xor ending with x >= w
@@ -1360,18 +1357,26 @@ uint64_t Range::BeautifulQuadruples(size_t a, size_t b, size_t c, size_t d)
 	// Create cumulative sum, such that, leftPairs[B] gives number of pair {w,x}, where 1 <= w <= A, "x <= B" and w <= x
 	for (size_t i = 1; i < leftPairs.size(); i++)
 		leftPairs[i] += leftPairs[i - 1]; // Total left pairs ending with x >= w
-	// Create cumulative array, so that, cntB[B][x] gives all pairs {w,x}, where "x <= B" and cntB[x][1] = w ^ x
+	// Create cumulative array, so that, leftPairXORCount[B][x] gives all pairs {w,x}, where "x <= B" and leftPairXORCount[x][1] = w ^ x
 	for (size_t x = 1; x < leftPairXORCount.size(); x++)
 		for (size_t j = 0; j < leftPairXORCount[x].size(); j++)
-			leftPairXORCount[x][j] += leftPairXORCount[x - 1][j]; // It turns each row into a running total down its column. After the loops, cntB[x][j] = how many left pairs have X ≤ x (not just X = x) and XOR = j.
+			leftPairXORCount[x][j] += leftPairXORCount[x - 1][j]; // It turns each row into a running total down its column. After the loops, leftPairXORCount[x][j] = how many left pairs have X ≤ x (not just X = x) and XOR = j.
 	/* Now, what are the possible pairs of [w,x] that we can use together with [y,z] such that w^x^y^z != 0
-	 * We can choose from totalB[y] pairs of [w,x]. Out of these pairs there are cntB[y][i] which, when combined with [y,z], will produce 0.
-	 * This means we have a total of totalB[y] - cntB[y][i] provide non-zero result
+	 * We can choose from leftPairs[y] pairs of [w,x]. Out of these pairs there are leftPairXORCount[y][i] which, when combined with [y,z], will produce 0.
+	 * This means we have a total of leftPairs[y] - leftPairXORCount[y][i] provide non-zero result
 	 */
 	uint64_t result = 0;
 	for (size_t y = 1; y <= abcd[2]; y++)
-		for (size_t z = y; z <= abcd[3]; z++)
-			result += leftPairs[min(abcd[1], y)] - leftPairXORCount[min(abcd[1], y)][y ^ z];
+		for (size_t z = y; z <= abcd[3]; z++) {
+			size_t row = min(abcd[1], y);
+			vector<uint64_t> const& xors = leftPairXORCount[row];
+			/*
+			y ^ z can be larger than any left pair's XOR. The columns only cover XORs of numbers up to B.
+			y goes up to C and z up to D, so y ^ z can be bigger. With [2, 3, 4, 5], (1, 4) has XOR 5, but the columns only go up to 3.
+			When y ^ z is beyond the columns, no left pair has that XOR, so its count is just 0:
+			*/
+			result += leftPairs[row] - ((y ^ z) < xors.size() ? xors[y ^ z] : 0); // XORs above the largest left-pair XOR occur 0 times
+		}
 	return result;
 }
 /*
