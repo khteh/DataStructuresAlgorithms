@@ -1326,7 +1326,6 @@ size_t Range::LiveMedianCalculation(size_t d, vector<size_t> const& data)
 	return count;
 }
 /* https://www.hackerrank.com/challenges/xor-quadruples/problem
- * https://www.hackerrank.com/challenges/xor-quadruples/editorial
  * Time out using conventional 4 for loops due to O(N^3)
  * 100%
  * Given A,B,C,D return number of quadruples which satisfy:
