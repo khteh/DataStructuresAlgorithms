@@ -24,7 +24,7 @@ public:
 	widest_unsigned_int FindMax(vector<widest_unsigned_int> const&);
 	widest_unsigned_int MaxAndPair(vector<widest_unsigned_int> const&);
 	widest_unsigned_int MaxXorPair(vector<widest_unsigned_int> const&);
-	widest_unsigned_int BeautifulQuadruples(size_t, size_t, size_t, size_t);
+	uint64_t BeautifulQuadruples(size_t, size_t, size_t, size_t);
 	size_t GreaterThanSumPairs(size_t, vector<size_t> const&);
 	vector<vector<long>> TripletsZeroSum(vector<long>&);
 	vector<vector<long>> QuadrupletsSum(long, vector<long>&);

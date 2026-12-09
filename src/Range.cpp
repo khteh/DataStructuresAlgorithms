@@ -1340,81 +1340,38 @@ size_t Range::LiveMedianCalculation(size_t d, vector<size_t> const& data)
  * Number of times each integers occur in the quadruple is same.
  * For example [1,1,2,3] and [1,2,1,3] should be considered as same.
  *
- * ABCD: 1 2 3 4:
-1 1 1 1: 0
-1 1 1 2: 3
-1 1 1 3: 2
-1 1 1 4: 5
-
-1 1 2 1: 3
-1 1 2 2: 0
-1 1 2 3: 1
-1 1 2 4: 6
-
-1 1 3 1: 2
-1 1 3 2: 1
-1 1 3 3: 0
-1 1 3 4: 7
-
-1 2 1 1: 3
-1 2 1 2: 0
-1 2 1 3: 1
-1 2 1 4: 6
-
-1 2 2 1: 0
-1 2 2 2: 3
-1 2 2 3: 2
-1 2 2 4: 5
-
-1 2 3 1: 1
-1 2 3 2: 2
-1 2 3 3: 3
-1 2 3 4: 4
-
-1: [[1 1 2 3]]
-2: [[1 1 1 3],[1 2 2 3]]
-3: [[1 1 1 2],[1 2 2 2],[1 2 3 3]]
-4: [[1 2 3 4]]
-5: [[1 1 1 4],[1 2 2 4]]
-6: [[1 1 2 4]]
-7: [[1 1 3 4]]
 */
-widest_unsigned_int Range::BeautifulQuadruples(size_t a, size_t b, size_t c, size_t d)
+uint64_t Range::BeautifulQuadruples(size_t a, size_t b, size_t c, size_t d)
 {
 	/*
 		if a^b^c^d = 0 then a^b = c^d, therefore sort values to avoid duplications
 	*/
 	vector<size_t> abcd{ a, b, c, d };
 	ranges::sort(abcd);
-	vector<widest_unsigned_int> totalB(abcd[3] + 1, 0); // pair# (w,x) 1 <= w <= A, 1 <= x <= B, w <= x
-	vector<widest_unsigned_int> data;
-	data.resize(abcd.back());
-	ranges::generate(data, [n = 1]() mutable
-		{ return n++; });
-	Range range;
-	widest_unsigned_int maxXOR = range.MaxXorPair(data);
-	vector<vector<widest_unsigned_int>> cntB(abcd[3] + 1, vector<widest_unsigned_int>(maxXOR + 1, 0)); // pair# {w,x} 1 <= w <= A, 1 <= x <= B, w <= x, cntB[x][1] = w ^ x
+	vector<uint64_t> leftPairs(abcd[1] + 1, 0); // Left pairs ending with X. pair# (w,x) 1 <= w <= A, 1 <= x <= B, w <= x. Rows B + 1 to C only repeat row B, because no pair has X above B.
+	vector<vector<uint64_t>> leftPairXORCount(abcd[1] + 1, vector<uint64_t>(bit_ceil(abcd[1] + 1) - 1 /* all ones up to D's highest bit */, 0)); // Left pair XOR values ending with X. pair# {w,x} 1 <= w <= A, 1 <= x <= B, w <= x, cntB[x][1] = w ^ x. Two numbers below 2ᵏ can't XOR to 2ᵏ or more.
 	for (size_t w = 1; w <= abcd[0]; w++)
-		for (size_t x = w; x <= abcd[1]; x++)
+		for (size_t x = w; x <= abcd[1]; x++) // Starting x at w rather than 1 skips pairs like (2, 1). As a multiset, that's the same as (1, 2), which is already counted at step 2.
 		{
-			totalB[x]++;
-			cntB[x][w ^ x]++;
+			leftPairs[x]++; // left pair count ending with x >= w
+			leftPairXORCount[x][w ^ x]++; // left xor ending with x >= w
 		}
-	// Create cumulative sum, such that, total[B] gives number of pair {w,x}, where 1 <= w <= A, "x <= B" and w <= x
-	for (size_t i = 1; i < totalB.size(); i++)
-		totalB[i] += totalB[i - 1];
+	// The following loops are prefix sums.
+	// Create cumulative sum, such that, leftPairs[B] gives number of pair {w,x}, where 1 <= w <= A, "x <= B" and w <= x
+	for (size_t i = 1; i < leftPairs.size(); i++)
+		leftPairs[i] += leftPairs[i - 1]; // Total left pairs ending with x >= w
 	// Create cumulative array, so that, cntB[B][x] gives all pairs {w,x}, where "x <= B" and cntB[x][1] = w ^ x
-	for (size_t x = 1; x < cntB.size(); x++)
-		for (size_t z = 0; z < cntB[x].size(); z++)
-			cntB[x][z] += cntB[x - 1][z];
+	for (size_t x = 1; x < leftPairXORCount.size(); x++)
+		for (size_t j = 0; j < leftPairXORCount[x].size(); j++)
+			leftPairXORCount[x][j] += leftPairXORCount[x - 1][j]; // It turns each row into a running total down its column. After the loops, cntB[x][j] = how many left pairs have X ≤ x (not just X = x) and XOR = j.
 	/* Now, what are the possible pairs of [w,x] that we can use together with [y,z] such that w^x^y^z != 0
 	 * We can choose from totalB[y] pairs of [w,x]. Out of these pairs there are cntB[y][i] which, when combined with [y,z], will produce 0.
 	 * This means we have a total of totalB[y] - cntB[y][i] provide non-zero result
 	 */
-	widest_unsigned_int result = 0;
+	uint64_t result = 0;
 	for (size_t y = 1; y <= abcd[2]; y++)
 		for (size_t z = y; z <= abcd[3]; z++)
-			result += totalB[y] - cntB[y][y ^ z];
+			result += leftPairs[min(abcd[1], y)] - leftPairXORCount[min(abcd[1], y)][y ^ z];
 	return result;
 }
 /*
