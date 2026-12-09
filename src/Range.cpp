@@ -569,44 +569,28 @@ widest_unsigned_int Range::MaxAndPair(vector<widest_unsigned_int> const& data)
 /*
 https://www.geeksforgeeks.org/maximum-xor-of-two-numbers-in-an-array/
 n: [1, 2, 3, 4, 5, 6, 7]
-mask: 0x100
-prefixes: 0, 0x100
+msb: 100b
+mask: 100b
+prefixes: [0, 0, 0, 100b, 100b, 100b, 100b] = {0, 100b}
 result: 0
-maxx: 0x100
-maxx ^ prefix: 0x100 ^ 0 = 0x100 => result = 0x100
+maxx: 100b
+maxx ^ prefix: 100b ^ 0 = 100b => result = 100b
 
-mask: 0x110
-prefixes: 0, 0x10, 0x100, 0x110
-result = 0x100
-maxx: 0x110
-maxx ^ prefix: 0x110 ^ 0 = 0x110 => result = 0x110
+msb = 10b
+mask: 110b
+prefixes: [0, 10b, 10b, 100b, 100b, 100b, 100b, ] = {0, 10b, 100b}
+result = 100b
+maxx: 110b
+maxx ^ prefix: 110b ^ 0 = 110b => not found
+			   110b ^ 10b = 100b => result = 110b
+			   110b ^ 100b = 10b => result = 110b
 
-mask: 0x111
+msb: 1b
+mask: 111b
 prefixes: [1,2,3,4,5,6,7]
-result = 0x110
+result = 110b
 maxx: 0x111
-maxx ^ prefix: 0x111 ^ 1 = 0x110 => result = 0x111
-
-n: [1, 2, 3, 4]
-mask: 0x100
-prefixes: 0, 0x100
-maxx: 0x100
-maxx ^ prefix: 0x100 ^ 0 = 0x100 => result = 0x100
-
-mask: 0x110
-prefixes: 0, 0x10, 0x100
-result: 0x100
-maxx: 0x110
-maxx ^ prefix: 0x110 ^ 0 = 0x110
-			   0x110 ^ 0x10 = 0x100 => result = 0x110
-
-mask: 0x111
-prefixes: [1,2,3,4] [001, 010, 011, 100]
-result = 0x110
-maxx: 0x111
-maxx ^ prefix: 0x111 ^ 1 = 0x110
-			   0x111 ^ 0x10 = 0x101
-			   0x111 ^ 0x11 = 0x100 => result = 0x111
+maxx ^ prefix: 111b ^ 1 = 110b => result = 111b
 */
 widest_unsigned_int Range::MaxXorPair(vector<widest_unsigned_int> const& data)
 {
@@ -619,11 +603,11 @@ widest_unsigned_int Range::MaxXorPair(vector<widest_unsigned_int> const& data)
 			prefixes.emplace(*it & mask);
 		widest_unsigned_int maxx = result | msb;
 		/*
-		 Find a pair in the prefixes where a^b = maxx
-		1 ^ 2 = 3 => 1 = 3 ^ 2
-					 2 = 3 ^ 1
-		a ^ b = maxx => a = maxx ^ b (True if a is in the prefixes set)
-						b = maxx ^ a (True if b is in the prefixes set)
+		 Find a pair in the prefixes where a ^ b == maxx
+		 1 ^ 2 = 3 => 1 = 3 ^ 2
+					  2 = 3 ^ 1
+		 a ^ b = maxx => a = maxx ^ b (True if a is in the prefixes set)
+						 b = maxx ^ a (True if b is in the prefixes set)
 		*/
 		for (set<widest_unsigned_int>::const_iterator it = prefixes.begin(); it != prefixes.end(); it++)
 			if (prefixes.count(*it ^ maxx))
@@ -634,7 +618,6 @@ widest_unsigned_int Range::MaxXorPair(vector<widest_unsigned_int> const& data)
 	}
 	return result;
 }
-
 /* 0 1 2 3 4 5 6 7 8 9
  *         ^ (10 / 2 - 1)
  * (0,9), (0,8)	2
@@ -1404,9 +1387,9 @@ widest_unsigned_int Range::BeautifulQuadruples(size_t a, size_t b, size_t c, siz
 	*/
 	vector<size_t> abcd{ a, b, c, d };
 	ranges::sort(abcd);
-	vector<widest_unsigned_int> totalB(abcd[3] + 1, 0); // pair# (w,x} 1 <= w <= A, 1 <= x <= B, w <= x
+	vector<widest_unsigned_int> totalB(abcd[3] + 1, 0); // pair# (w,x) 1 <= w <= A, 1 <= x <= B, w <= x
 	vector<widest_unsigned_int> data;
-	data.resize(abcd[3]);
+	data.resize(abcd.back());
 	ranges::generate(data, [n = 1]() mutable
 		{ return n++; });
 	Range range;
