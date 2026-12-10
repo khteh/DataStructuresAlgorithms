@@ -1051,7 +1051,7 @@ INSTANTIATE_TEST_SUITE_P(
 	LiveMedianCalculationTests,
 	LiveMedianCalculationTestFixture,
 	::testing::Values(make_tuple(1, 3, vector<size_t>{10, 20, 30, 40, 50}), make_tuple(2, 5, vector<size_t>{2, 3, 4, 2, 3, 6, 8, 4, 5}), make_tuple(0, 4, views::iota(1, 5) | ranges::to<vector<size_t>>())));
-class BeautifulQuadruplesTestFixture : public testing::TestWithParam<tuple<uint64_t, size_t, size_t, size_t, size_t>>
+class BeautifulQuadruplesTestFixture : public testing::TestWithParam<tuple<size_t, size_t, size_t, size_t, size_t>>
 {
 public:
 	void SetUp() override
@@ -1062,7 +1062,7 @@ public:
 		_c = get<3>(GetParam());
 		_d = get<4>(GetParam());
 	}
-	uint64_t BeautifulQuadruplesTest()
+	size_t BeautifulQuadruplesTest()
 	{
 		return _rangeObj.BeautifulQuadruples(_a, _b, _c, _d);
 	}
@@ -1070,8 +1070,7 @@ public:
 protected:
 	Range _rangeObj;
 	vector<size_t> _data;
-	uint64_t _expected;
-	size_t _a, _b, _c, _d;
+	size_t _expected, _a, _b, _c, _d;
 };
 TEST_P(BeautifulQuadruplesTestFixture, BeautifulQuadruplesTests)
 {
@@ -1080,7 +1079,7 @@ TEST_P(BeautifulQuadruplesTestFixture, BeautifulQuadruplesTests)
 INSTANTIATE_TEST_SUITE_P(
 	BeautifulQuadruplesTests,
 	BeautifulQuadruplesTestFixture,
-	::testing::Values(make_tuple(0, 1, 1, 1, 1), make_tuple(11, 1, 2, 3, 4), make_tuple(287736, 50, 50, 50, 50), make_tuple(280465, 48, 46, 50, 34), make_tuple(234686, 41, 43, 44, 48), make_tuple(16965, 34, 35, 1, 50), make_tuple(9621, 20, 13, 18, 21), make_tuple(185, 10, 3, 4, 5)));
+	::testing::Values(make_tuple(0, 1, 1, 1, 1), make_tuple(11, 1, 2, 3, 4), make_tuple(287736, 50, 50, 50, 50), make_tuple(280465, 48, 46, 50, 34), make_tuple(234686, 41, 43, 44, 48), make_tuple(16965, 34, 35, 1, 50), make_tuple(9621, 20, 13, 18, 21), make_tuple(185, 10, 3, 4, 5), make_tuple(127535297312, 1150, 1547, 853, 423)));
 class IsTrionicTestFixture : public RangeTestFixture1<bool, long>, public testing::TestWithParam<tuple<bool, vector<long>>>
 {
 public:

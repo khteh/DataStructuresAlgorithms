@@ -665,7 +665,7 @@ constexpr T ceil_div(T x, T y)
 /*
  * https://en.wikipedia.org/wiki/Binomial_coefficient
  *
- * Optimize for counting number of pairs:
+ * Optimize for counting number of unordered pairs - order doesn't matter same items with different orders are counted as the same pair:
 1 2 3 4 5 6 7 8 9 10
 9 8 7 6 5 4 3 2 1 0 = 9*(10/2) = (n-1)*(n/2) = 45
 							   = n(n-1) / 2
@@ -679,10 +679,40 @@ constexpr T ceil_div(T x, T y)
 						  = n^2 - n/2
 						  = n(n - 1) / 2
 
-#pairs:
-a b c
-2 1  => 2 + 1 => (n - 1) + 1
+If unordered pairs of the repeats allowed, #pairs = n(n - 1) / 2 + n
+						  = n(n - 1) / 2 + n/2 * 2
+						  = [n(n - 1) + 2n] / 2
+						  = [n(n - 1 + 2)] / 2
+						  = n(n + 1) / 2
+						  = C(n, 2)
 
+For unordered pairs, where {a, b} and {b, a} count once, taken from a list of n different items:
+1. The two items must differ: n(n − 1)/2. This is "n choose 2", written C(n, 2).
+2. The two items may be the same: n(n − 1)/2 + n, which simplifies to n(n + 1)/2, or C(n + 1, 2). The extra n are the pairs of an item with itself.
+
+1. "n choose 2" is C(n, 2), not C(n + 1, 2).
+
+Notation				Means						Formula						n = 4
+C(n, 2), "n choose 2"	2 different items			n(n − 1)/2					6
+C(n + 1, 2)				2 items, repeats allowed	n(n + 1)/2					10
+C(n, 4), "n choose 4"	4 different items			n(n − 1)(n − 2)(n − 3)/24	1
+C(n + 3, 4)				4 items, repeats allowed	n(n + 1)(n + 2)(n + 3)/24	35
+
+The "+ 1" and "+ 3" come from the shift trick, which converts "repeats allowed" into "all different". They're not part of "n choose k" itself.
+The repeats-allowed version is sometimes called "n multichoose k".
+
+2. C(m, k) has k factors on top, divided by k!
+
+C(m, k) = m × (m − 1) × … × (m − k + 1) / k!
+
+k = 2: two factors over 2! = 2, so C(m, 2) = m(m − 1)/2.
+k = 4: four factors over 4! = 24, so C(m, 4) = m(m − 1)(m − 2)(m − 3)/24.
+
+For k = 2 there are only two factors on top, so it looks like "first × last ÷ 2". That pattern doesn't extend. For k = 4 you need all four factors, and the division is by 4! = 24, not 4.
+With m = n + 3 the four factors are (n + 3)(n + 2)(n + 1)n, which is why C(n + 3, 4) = n(n + 1)(n + 2)(n + 3)/24.
+Check with n = 3: n(n + 3)/4 = 3 × 6 / 4 = 4.5. That can't be right, since a count can't be a fraction. The correct value is 3 × 4 × 5 × 6 / 24 = 15, the 15 multisets listed in my previous answer.
+
+#pairs:
 a b c d
 3 2 1 0 => 3 + 2 + 1 => (n - 1) + 2 + 1 = (n - 1) + 3 = (n - 1) +
 		= n(n+1) / 2 - n
@@ -690,6 +720,9 @@ a b c d
 		= (n^2 + n - 2n) / 2
 		= (n^2 - n) / 2
 		= n(n - 1) / 2
+
+[a,b] [a,c] [a,d] [b,c] [b,d] [c,d]
+[a,a] [b,b] [c,c] [d,d]
 
 a b c d e
 4 3 2 1 0 => 4 + 3 + 2 + 1 = 10
@@ -704,7 +737,7 @@ constexpr T BinomialCoefficients(size_t n, size_t k)
 		return 1;
 	else if (n < k)
 		return 0;
-	else if (k == 2) // pairs
+	else if (k == 2) // unordered pairs
 		return n * (n - 1) / 2;
 	return Factorial<T>(n) / (Factorial<T>(k) * Factorial<T>(n - k));
 }
@@ -719,7 +752,7 @@ constexpr T BinomialCoefficientsMultiplicative(size_t n, size_t k)
 		return 1;
 	else if (n < k)
 		return 0;
-	else if (k == 2)
+	else if (k == 2) // unordered pairs
 		return n * (n - 1) / 2;
 	T result = 1;
 	for (size_t i = 1; i <= k; i++)

@@ -1339,12 +1339,33 @@ size_t Range::LiveMedianCalculation(size_t d, vector<size_t> const& data)
  * They contain same integers.
  * Number of times each integers occur in the quadruple is same.
  * For example [1,1,2,3] and [1,2,1,3] should be considered as same.
-*/
-uint64_t Range::BeautifulQuadruples(size_t a, size_t b, size_t c, size_t d)
+ *
+ * Split it into two pairs that meet in the middle
+ * The sorted quadruple is two pairs, (W, X) and (Y, Z), joined by X ≤ Y. Also:
+ * W ⊕ X ⊕ Y ⊕ Z = 0 ⇔ W ⊕ X = Y ⊕ Z
+ * So the plan is: for every right pair (Y, Z), count the left pairs (W, X) with X ≤ Y, then subtract those whose XOR equals Y ⊕ Z.
+ *
+ * Determining the right data type for the variables:
+ * 1. The table entries: at most 9 × 10⁶. Every entry of leftPairXORCount and leftPairs counts left pairs (W, X).
+ * 	  There can't be more pairs than choices of W times choices of X: A × B ≤ 3,000 × 3,000 = 9 × 10⁶.
+ * 	  The real maximum is about half that, because the code only counts W ≤ X: 3,000 × 3,001 / 2 ≈ 4.5 × 10⁶ => C(n + 1, 2)
+ * 	  A count can't exceed the number of things being counted, so no entry ever goes above that, even after the running totals.
+ * 2. The result: at most about 3.4 × 10¹². The result counts multisets of 4 values, each between 1 and 3,000.
+
+ * There are 3,000⁴ ≈ 8.1 × 10¹³ ordered quadruples.
+ * A multiset of 4 different values appears in 4! = 24 orders, but is counted once, so there are roughly 3,000⁴ / 24 ≈ 3.4 × 10¹² multisets.
+ * The exact count, including repeated values, is C(3,003, 4) ≈ 3.38 × 10¹².
+
+ * Comparing with the limits of each type:
+ * Type		Bytes	Largest value	Table entries (≤ 9 × 10⁶)	Result (≤ 3.4 × 10¹²)
+ * uint32_t	4		4.3 × 10⁹		✓							✗ too small
+ * uint64_t	8		1.8 × 10¹⁹		✓							✓, with a factor of about 5 million to spare
+ */
+size_t Range::BeautifulQuadruples(size_t a, size_t b, size_t c, size_t d)
 {
 	vector<size_t> abcd{ a, b, c, d };
 	ranges::sort(abcd); // Sorting the bounds is so that each multiset is counted once.
-	vector<uint64_t> leftPairs(abcd[1] + 1, 0); // Left pairs ending with X. pair# (w,x) 1 <= w <= A, 1 <= x <= B, w <= x. No pair has X above B. the last loop reads row B in their place.
+	vector<size_t> leftPairs(abcd[1] + 1, 0); // Left pairs ending with X. pair# (w,x) 1 <= w <= A, 1 <= x <= B, w <= x. No pair has X above B. the last loop reads row B in their place.
 	/*
 	bit_ceil(B + 1) − 1 is the largest XOR value up to B.
 
@@ -1357,7 +1378,7 @@ uint64_t Range::BeautifulQuadruples(size_t a, size_t b, size_t c, size_t d)
 	1 << bit_width(B) and bit_ceil(B + 1) always agree. bit_ceil(B) only differs when B is a power of 2 (4 and 8 here).
 	There it's half the size needed: it would allow XORs up to 3 and 7, while the real maxima are 7 and 15.
 	*/
-	vector<vector<uint64_t>> leftPairXORCount(abcd[1] + 1, vector<uint64_t>(bit_ceil(abcd[1] + 1), 0)); // Left pair XOR values ending with X. pair# {w,x} 1 <= w <= A, 1 <= x <= B, w <= x, leftPairXORCount[x][1] = w ^ x. Two numbers below 2ᵏ can't XOR to 2ᵏ or more.
+	vector<vector<size_t>> leftPairXORCount(abcd[1] + 1, vector<size_t>(bit_ceil(abcd[1] + 1), 0)); // Left pair XOR values ending with X. pair# {w,x} 1 <= w <= A, 1 <= x <= B, w <= x, leftPairXORCount[x][1] = w ^ x. Two numbers below 2ᵏ can't XOR to 2ᵏ or more.
 	for (size_t w = 1; w <= abcd[0]; w++)
 		for (size_t x = w; x <= abcd[1]; x++) // Starting x at w rather than 1 skips pairs like (2, 1). As a multiset, that's the same as (1, 2), which is already counted.
 		{
@@ -1376,11 +1397,11 @@ uint64_t Range::BeautifulQuadruples(size_t a, size_t b, size_t c, size_t d)
 	 * We can choose from leftPairs[y] pairs of [w,x]. Out of these pairs there are leftPairXORCount[y][i] which, when combined with [y,z], will produce 0.
 	 * This means we have a total of leftPairs[y] - leftPairXORCount[y][i] provide non-zero result
 	 */
-	uint64_t result = 0;
+	size_t result = 0;
 	for (size_t y = 1; y <= abcd[2]; y++)
 		for (size_t z = y; z <= abcd[3]; z++) {
 			size_t row = min(abcd[1], y);
-			vector<uint64_t> const& xors = leftPairXORCount[row];
+			vector<size_t> const& xors = leftPairXORCount[row];
 			/*
 			y ^ z can be larger than any left pair's XOR. The columns only cover XORs of numbers up to B.
 			y goes up to C and z up to D, so y ^ z can be bigger. With [2, 3, 4, 5], (1, 4) has XOR 5, but the columns only go up to 3.
